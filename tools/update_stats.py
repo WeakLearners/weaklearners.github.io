@@ -11,13 +11,15 @@ become false (nothing is written; a human must rewrite the text), 3 database mis
 Same queries and method as projects/overwatch-analysis/stats-snapshot.md in the vault:
 competitive matches only, one-proportion z-test against the comp baseline,
 Bonferroni over the groups actually tested (maps n>=30, hours n>=50).
+The link preview must agree: the og:image:alt tag is rewritten with the page count, and --check also
+compares page text, og:image:alt and og.png (count recorded by tools/make_og.py in a PNG text chunk).
 Marks on the page: data-stat="KEY" spans, the STAT block in the script
 (/* @stats:begin */ ... /* @stats:end */), and data-claim attributes.
 """
 import datetime, math, os, re, sqlite3, sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(os.environ.get("SITE_ROOT") or Path(__file__).resolve().parent.parent)  # SITE_ROOT: test copy
 PAGE = ROOT / "index.html"
 DB = Path(os.environ.get("OW_DB", "~/Code/overwatch/data/overwatch.db")).expanduser()
 COMP = "queue_mode IN ('comp_role','comp_open')"
@@ -71,6 +73,32 @@ STAT_RE = r'(<(\w+)[^>]*\bdata-stat="%s"[^>]*>)(.*?)(</\2>)'
 JS_RE = re.compile(r"(/\* @stats:begin[^\n]*\*/\nconst STAT = )\{[^}]*\}(;\n/\* @stats:end \*/)")
 
 
+ALT_RE = re.compile(r'(<meta property="og:image:alt" content="[^"]*?)([\d,]+)( competitive Overwatch matches)')
+
+
+def og_png_count():
+    """The match count that tools/make_og.py recorded in og.png (PNG text chunk 'matches'), or None."""
+    try:
+        from PIL import Image
+        with Image.open(ROOT / "og.png") as im:
+            v = im.text.get("matches")
+        return f"{int(v):,}" if v else None
+    except Exception:
+        return None
+
+
+def og_problems(html):
+    """Compare the count in the page text, the og:image:alt tag and og.png. Returns difference lines."""
+    page = re.search(r'data-stat="comp_matches"[^>]*>(.*?)<', html, re.S)
+    alt = ALT_RE.search(html)
+    counts = {"page text": page.group(1) if page else None,
+              "og:image:alt": alt.group(2) if alt else None,
+              "og.png": og_png_count()}
+    if len(set(counts.values())) == 1:
+        return []
+    return ["  preview counts differ: " + ", ".join(f"{k} = {v or 'missing'}" for k, v in counts.items())]
+
+
 def main():
     check = "--check" in sys.argv
     if not DB.exists():
@@ -79,6 +107,7 @@ def main():
     stats, claims, js, extra = compute()
     html = PAGE.read_text()
 
+    og_bad = og_problems(html) if check else []
     bad = []
     for m in re.finditer(r'data-claim(2?)="(\w+)" data-claim\1-value="(\w+)"', html):
         key, want = m.group(2), m.group(3) == "true"
@@ -87,6 +116,7 @@ def main():
     if bad:
         print("A sentence on the page would become false. Nothing was changed. Rewrite the text, then update the data-claim values.")
         print("\n".join(bad))
+        if og_bad: print("\n".join(og_bad))
         if extra["map_surv"]: print("  maps that survive correction:", extra["map_surv"])
         if extra["hour_surv"]: print("  hours that survive correction:", extra["hour_surv"])
         print("  current:", {k: stats[k] for k in ("gib_rate", "noon_rate", "noon_p", "hour14_rate", "comp_rate")})
@@ -104,6 +134,13 @@ def main():
         out = re.sub(STAT_RE % re.escape(key), rep, out, flags=re.S)
         if not found:
             print(f"marker data-stat=\"{key}\" not found on the page"); return 2
+    def alt_rep(m):
+        if m.group(2) != stats["comp_matches"]:
+            changes.append(f"  og:image:alt: {m.group(2)} -> {stats['comp_matches']}")
+        return m.group(1) + stats["comp_matches"] + m.group(3)
+    out, n_alt = ALT_RE.subn(alt_rep, out)
+    if n_alt != 1:
+        print("og:image:alt count not found in the page head"); return 2
     m = JS_RE.search(out)
     if not m:
         print("STAT block not found in the script"); return 2
@@ -113,16 +150,18 @@ def main():
         out = out[:m.start()] + m.group(1) + new_js + m.group(2) + out[m.end():]
 
     if check:
-        if changes:
+        if changes or og_bad:
             print("index.html Overwatch numbers differ from the database:")
-            print("\n".join(changes))
-            print("Fix: python3 tools/update_stats.py   (then check the text, and commit)")
+            print("\n".join(changes + og_bad))
+            print("Fix: python3 tools/update_stats.py, then python3 tools/make_og.py (then check the text, and commit)")
             return 1
         print("index.html numbers match the database.")
         return 0
     PAGE.write_text(out)
     print("updated:" if changes else "no change.")
     print("\n".join(changes))
+    if og_png_count() != stats["comp_matches"]:
+        print(f"og.png shows {og_png_count() or 'no recorded count'}, page now {stats['comp_matches']}. Run: python3 tools/make_og.py")
     return 0
 
 

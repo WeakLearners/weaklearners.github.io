@@ -9,7 +9,7 @@ Gold dots are wins, slate dots are losses, one dot for each match, in a phyllota
 """
 import math, random, re
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, PngImagePlugin
 
 ROOT = Path(__file__).resolve().parent.parent
 m = re.search(r"const STAT = \{matches: (\d+), wins: (\d+)", (ROOT / "index.html").read_text())
@@ -49,5 +49,7 @@ d.text((68 * SS, 592 * SS), f"{N:,} competitive matches, one dot each", font=fon
 
 img = img.resize((W, H), Image.LANCZOS)
 out = ROOT / "og.png"
-img.save(out, optimize=True)
+meta = PngImagePlugin.PngInfo()
+meta.add_text("matches", str(N))   # update_stats.py --check reads this to compare against the page
+img.save(out, optimize=True, pnginfo=meta)
 print(f"wrote {out} ({out.stat().st_size // 1024} KB), {N} dots, {WINS} wins")
