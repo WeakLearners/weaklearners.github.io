@@ -358,7 +358,6 @@ const initHero = (root, sig) => {
   const $big = root.querySelector('[data-big]'), $quote = root.querySelector('[data-quote]'), $split = root.querySelector('[data-split]');
   const N = STAT.matches, WINS = STAT.wins; // comp only, from the STAT block; the order below is NOT chronological
   const GA = Math.PI*(3-Math.sqrt(5));
-  const PH = matchMedia('(max-width:640px)').matches;
   let W, H, CY, SZ, P = [], mouse = {x:-9e9, y:-9e9}, prog = 0, alive = true;
   sig.addEventListener('abort', () => alive = false);
   const rng = seed => () => { seed = (seed*16807) % 2147483647; return (seed-1)/2147483646; };
@@ -367,6 +366,8 @@ const initHero = (root, sig) => {
     cv.width = W*DPR; cv.height = H*DPR; g.setTransform(DPR,0,0,DPR,0,0);
     let R = Math.min(W,H)*.40, sR = Math.min(W*.22, H*.30), sy = H*.52, cardB = 0, numT = 0, qB = 0;
     CY = H*.47; SZ = W < 640 ? 1.5 : 1.9;
+    const PH = matchMedia('(max-width:640px)').matches;
+    if (!PH) $quote.style.top = '';
     if (PH) {
       const hd = document.querySelector('.top'), pl = hd.querySelector('.placard');
       cardB = hd.offsetTop + pl.offsetTop + pl.offsetHeight - root.offsetTop; numT = $big.offsetTop;
