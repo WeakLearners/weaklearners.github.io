@@ -126,7 +126,7 @@ a.work-card:focus-visible{outline-offset:-2px}
 .contact .gh{font:400 13px/1 var(--mono);letter-spacing:.04em}
 .contact .remember{color:var(--dim);max-width:44ch;margin:0}
 
-footer{max-width:1080px;margin:0 auto;padding:32px clamp(16px,5vw,64px) calc(48px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+footer{max-width:1080px;width:calc(100% - 2*clamp(16px,5vw,64px));margin:0 auto;padding:32px 0 calc(48px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
   font:400 12px/1.6 var(--mono);letter-spacing:.08em;color:var(--dim);border-top:1px solid var(--rule)}
 
 @media (max-width:760px){
@@ -138,13 +138,16 @@ footer{max-width:1080px;margin:0 auto;padding:32px clamp(16px,5vw,64px) calc(48p
 }
 @media (max-width:640px){
   .content section{padding-block:48px}
-  .top{padding-inline:16px}.rot{order:-1;flex-basis:100%}.placard{width:auto;flex-basis:100%;padding:16px}.placard-links{column-gap:12px}
+  .top{padding-inline:16px}.placard{width:auto;flex-basis:100%;padding:8px 16px 16px}.placard-links{column-gap:12px}
+  .placard > .label{min-height:44px;display:flex;align-items:center}
+  .rot{position:absolute;top:calc(20px + env(safe-area-inset-top,0px) + 8px);right:24px}
+  .rot-row{gap:8px;flex-wrap:nowrap}.rot button{min-height:44px;min-width:44px}#pause{min-width:72px}
+  .about{right:-8px;width:calc(100vw - 32px)}
   .hero-c .big{left:16px;right:16px;bottom:16px}
   .hero-c .split{left:16px;right:16px;bottom:16px}
-  /* phone: stage 80svh + 40svh of scroll = 1.2 screens before "Who I am"; the split still plays in that travel */
+  /* phone: stage 100svh + 20svh of scroll = 1.2 screens before "Who I am"; the script places the circle, quote and split between the card and the number */
   .hero-c{height:120svh}
-  .hero-c .stage{height:80svh}
-  .hero-c .quote{top:24%} /* clears the name card, which is still on screen at the end of the short scroll */
+  .hero-c .stage{height:100svh}
 }
 @media (pointer:coarse){.rot button,.contact button,.placard-links a,.work-more a{min-height:44px}.placard-links a,.rot button{min-width:44px}}
 @media (prefers-reduced-motion:reduce){
@@ -355,21 +358,34 @@ const initHero = (root, sig) => {
   const $big = root.querySelector('[data-big]'), $quote = root.querySelector('[data-quote]'), $split = root.querySelector('[data-split]');
   const N = STAT.matches, WINS = STAT.wins; // comp only, from the STAT block; the order below is NOT chronological
   const GA = Math.PI*(3-Math.sqrt(5));
-  let W, H, P = [], mouse = {x:-9e9, y:-9e9}, prog = 0, alive = true;
+  const PH = matchMedia('(max-width:640px)').matches;
+  let W, H, CY, SZ, P = [], mouse = {x:-9e9, y:-9e9}, prog = 0, alive = true;
   sig.addEventListener('abort', () => alive = false);
   const rng = seed => () => { seed = (seed*16807) % 2147483647; return (seed-1)/2147483646; };
   function layout(){
     const DPR = Math.min(2, devicePixelRatio || 1); W = stage.clientWidth; H = stage.clientHeight;
     cv.width = W*DPR; cv.height = H*DPR; g.setTransform(DPR,0,0,DPR,0,0);
-    const R = Math.min(W,H)*.40, spacing = R/Math.sqrt(N);
+    let R = Math.min(W,H)*.40, sR = Math.min(W*.22, H*.30), sy = H*.52, cardB = 0, numT = 0, qB = 0;
+    CY = H*.47; SZ = W < 640 ? 1.5 : 1.9;
+    if (PH) {
+      const hd = document.querySelector('.top'), pl = hd.querySelector('.placard');
+      cardB = hd.offsetTop + pl.offsetTop + pl.offsetHeight - root.offsetTop; numT = $big.offsetTop;
+      let m = 16, fit = (numT - cardB - 2*m - 2)/2/1.02;
+      if (fit < 96) { m = 8; fit = (numT - cardB - 2*m - 2)/2/1.02; }
+      R = Math.max(0, Math.min(fit, Math.min(W,H)*.40)); CY = (cardB + numT)/2;
+      $quote.style.top = (cardB + 16) + 'px'; qB = $quote.offsetTop + $quote.offsetHeight;
+      const splitT = $split.offsetTop; sR = Math.max(0, Math.min(W*.22, (splitT - qB - 32)/2/1.02)); sy = (qB + splitT)/2;
+    }
+    const spacing = R/Math.sqrt(N);
     const r = rng(48), res = Array.from({length:N}, (_,i) => i < WINS);
     for (let i = N-1; i > 0; i--) { const j = (r()*(i+1))|0; [res[i],res[j]] = [res[j],res[i]]; }
-    const sR = Math.min(W*.22, H*.30), sp2 = sR/Math.sqrt(Math.max(WINS, N-WINS));
-    const leftX = W*(W < 640 ? .28 : .32), rightX = W*(W < 640 ? .72 : .68), sy = H*.52;
+    const sp2 = sR/Math.sqrt(Math.max(WINS, N-WINS));
+    if (PH) SZ = Math.min(1.5, .6*Math.min(spacing, sp2));
+    const leftX = W*(W < 640 ? .28 : .32), rightX = W*(W < 640 ? .72 : .68);
     let wi = 0, li = 0;
     P = res.map((win,i) => {
       const a = i*GA, d = spacing*Math.sqrt(i), k = win ? wi++ : li++, a2 = k*GA, d2 = sp2*Math.sqrt(k);
-      const ax = W/2+Math.cos(a)*d, ay = H*.47+Math.sin(a)*d;
+      const ax = W/2+Math.cos(a)*d, ay = CY+Math.sin(a)*d;
       return {win, ax, ay, bx:(win ? leftX : rightX)+Math.cos(a2)*d2, by: sy+Math.sin(a2)*d2, ph: r()*6.283, x: ax, y: ay, vx: 0, vy: 0};
     });
     g.fillStyle = '#07080b'; g.fillRect(0,0,W,H);
@@ -379,10 +395,10 @@ const initHero = (root, sig) => {
     if (!alive) return;
     const t = now/1000, e = ease(Math.min(1, Math.max(0, prog)));
     g.fillStyle = REDUCE ? '#07080b' : 'rgba(7,8,11,.34)'; g.fillRect(0,0,W,H);
-    const size = W < 640 ? 1.5 : 1.9;
+    const size = SZ;
     for (const p of P) {
       const breathe = 1+.018*Math.sin(t*.9+p.ph*.2)*(1-e);
-      const tx = (p.ax-W/2)*breathe+W/2, ty = (p.ay-H*.47)*breathe+H*.47;
+      const tx = (p.ax-W/2)*breathe+W/2, ty = (p.ay-CY)*breathe+CY;
       const gx = tx+(p.bx-tx)*e, gy = ty+(p.by-ty)*e;
       const dx = p.x-mouse.x, dy = p.y-mouse.y, d2 = dx*dx+dy*dy;
       if (d2 < 9000) { const f = (9000-d2)/9000*2.2; p.vx += dx/Math.sqrt(d2+1)*f; p.vy += dy/Math.sqrt(d2+1)*f; }
@@ -405,6 +421,7 @@ const initHero = (root, sig) => {
   layout();
   if (REDUCE) { prog = 0; frame(0); }
   else { onScroll(); let drawn = false; const loop = now => { if (!alive) return; if (vis.visible && (!PAUSED || !drawn)) { frame(now); drawn = true; } requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+  document.fonts.ready.then(() => { layout(); if (REDUCE) frame(0); }); // the card height changes when the fonts load
 };
 
 initHero(heroEl.firstElementChild, sig);

@@ -68,7 +68,7 @@
   const svg = document.getElementById('hours');
   function draw() {
     // Build at the real pixel width so one unit is one CSS pixel and the labels stay 12px.
-    const W = Math.round(svg.getBoundingClientRect().width) || 640, R = W - 56;
+    const W = Math.round(svg.getBoundingClientRect().width) || 640, NARROW = W < 480, R = W - (NARROW ? 12 : 56);
     svg.setAttribute('viewBox', `0 0 ${W} 300`);
     const y = v => B - (v-LO)/(HI-LO)*(B-T), bw = (R-L)/DATA.length;
     let s = '';
@@ -76,11 +76,11 @@
     DATA.forEach(([lab,v], i) => {
       const x = L + i*bw + bw*.18, w = bw*.64, hi = lab === '12p', cx = (x+w/2).toFixed(1);
       s += `<rect class="bar${hi ? ' hi' : ''}" x="${x.toFixed(1)}" y="${y(v).toFixed(1)}" width="${w.toFixed(1)}" height="${(B-y(v)).toFixed(1)}"/>`;
-      s += `<text class="tick${hi ? ' hi' : ''}" x="${cx}" y="${B+18}" text-anchor="middle">${lab}</text>`;
-      if (hi || lab === '5p') s += `<text class="val" x="${cx}" y="${(y(v)-7).toFixed(1)}" text-anchor="middle">${v}%</text>`;
+      if (!NARROW || i % 2 === 1) s += `<text class="tick${hi ? ' hi' : ''}" x="${cx}" y="${B+18}" text-anchor="middle">${lab}</text>`;
     });
     s += `<line class="base" x1="${L}" x2="${R}" y1="${y(BASE)}" y2="${y(BASE)}"/>`;
-    s += `<text class="tick" x="${R+6}" y="${y(BASE)+4}">${BASE}%</text>`;
+    if (!NARROW) s += `<text class="tick" x="${R+6}" y="${y(BASE)+4}">${BASE}%</text>`;
+    DATA.forEach(([lab,v], i) => { if (lab === '12p' || lab === '5p') s += `<text class="val" x="${(L + i*bw + bw*.5).toFixed(1)}" y="${(y(v)-7).toFixed(1)}" text-anchor="middle">${v}%</text>`; });
     svg.innerHTML = s;
   }
   draw();

@@ -34,7 +34,7 @@ figure svg{display:block;width:100%;height:auto}
 figcaption{font:400 12px/1.6 var(--mono);color:var(--dim)}
 .bar{fill:var(--bar,var(--dim))} .bar.hi{fill:var(--accent)}
 .grid{stroke:var(--rule);stroke-width:1} .base{stroke:var(--fg);stroke-width:1.5;stroke-dasharray:5 4}
-.tick{font:400 12px var(--mono);fill:var(--dim)} .tick.hi,.val{fill:var(--fg)} .val{font:600 12px var(--mono)}
+.tick{font:400 12px var(--mono);fill:var(--dim)} .tick.hi,.val{fill:var(--fg)} .val{font:600 12px var(--mono);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
 .next{margin-top:32px;padding-top:22px;border-top:1px solid var(--rule);display:grid;gap:6px}
 .next span{font:400 12px/1.6 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
 .next a{font:900 26px/1.15 var(--display);letter-spacing:-.01em;text-decoration:none}
