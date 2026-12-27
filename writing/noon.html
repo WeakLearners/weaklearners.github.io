@@ -67,8 +67,8 @@
   const BASE = 48.34, LO = 30, HI = 60, L = 44, T = 14, B = 262;
   const svg = document.getElementById('hours');
   function draw() {
-    // Build at the real pixel width so one unit is one CSS pixel and the labels stay 11px.
-    const W = Math.round(svg.getBoundingClientRect().width) || 640, R = W - 12;
+    // Build at the real pixel width so one unit is one CSS pixel and the labels stay 12px.
+    const W = Math.round(svg.getBoundingClientRect().width) || 640, R = W - 56;
     svg.setAttribute('viewBox', `0 0 ${W} 300`);
     const y = v => B - (v-LO)/(HI-LO)*(B-T), bw = (R-L)/DATA.length;
     let s = '';
@@ -80,7 +80,7 @@
       if (hi || lab === '5p') s += `<text class="val" x="${cx}" y="${(y(v)-7).toFixed(1)}" text-anchor="middle">${v}%</text>`;
     });
     s += `<line class="base" x1="${L}" x2="${R}" y1="${y(BASE)}" y2="${y(BASE)}"/>`;
-    s += `<text class="tick" x="${R}" y="${y(BASE)-6}" text-anchor="end">${BASE}%</text>`;
+    s += `<text class="tick" x="${R+6}" y="${y(BASE)+4}">${BASE}%</text>`;
     svg.innerHTML = s;
   }
   draw();

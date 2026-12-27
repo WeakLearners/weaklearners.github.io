@@ -23,7 +23,7 @@
    palette and type so the content reads as the same world. Single theme (dark) by design;
    every colour is set explicitly. */
 :root{
-  --win:#f2c46b;--loss:#7d97b6;--bg:#07080b;--fg:#eceae4;--dim:#7d8392;--accent:#f2c46b;--rule:#1d212a;--panel:#0e1016;
+  --win:#f2c46b;--loss:#7d97b6;--bg:#07080b;--fg:#eceae4;--bar:#7d8392;--dim:color-mix(in srgb,var(--bar) 70%,var(--fg));--accent:#f2c46b;--rule:#1d212a;--panel:#0e1016;
   --display:"Instrument Serif",Georgia,serif;--body:"Instrument Serif",Georgia,serif;--mono:"Space Mono",ui-monospace,Menlo,monospace;
   --body-size:21px;--display-weight:400;--display-track:-.01em;color-scheme:dark;
 }
@@ -70,7 +70,7 @@ a:hover{color:var(--accent)}
 
 /* ---------- content ---------- */
 .content{padding-inline:clamp(16px,5vw,64px)}
-.content section{max-width:1080px;margin:0 auto;padding-block:clamp(64px,10vw,128px);border-top:1px solid var(--rule);display:grid;gap:clamp(20px,3vw,32px)}
+.content section{max-width:1080px;margin:0 auto;padding-block:clamp(48px,8vw,80px);border-top:1px solid var(--rule);display:grid;gap:clamp(20px,3vw,32px)}
 .content section:first-child{border-top:0}
 h2,.h2{margin:0;font:var(--display-weight) clamp(34px,5.4vw,68px)/1.02 var(--display);letter-spacing:var(--display-track);text-wrap:balance;max-width:20ch}
 h2 em,.h2 em{color:var(--accent);font-style:italic}
@@ -78,16 +78,16 @@ h2 em,.h2 em{color:var(--accent);font-style:italic}
 .prose p{margin:0}
 .prose .quiet,.content p.quiet{color:var(--dim)}
 
-.who-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,5vw,72px);align-items:end}
+.who-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,5vw,72px);align-items:start}
 .seal{display:inline-grid;place-items:center;width:.9em;height:.9em;margin-left:.18em;vertical-align:.02em;background:#b3322a;color:#f1eadb;
   font:900 .44em/1 "Noto Serif KR",serif;transform:rotate(-3deg);border-radius:2px}
 
 .ledger{display:grid;border-top:1px solid var(--fg)}
-.row{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr) auto;gap:clamp(12px,3vw,40px);padding-block:20px;border-bottom:1px solid var(--rule);align-items:baseline}
+.row{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr) 80px;gap:clamp(12px,3vw,40px);padding-block:20px;border-bottom:1px solid var(--rule);align-items:baseline}
 .row .was{font:400 clamp(19px,2vw,24px)/1.25 var(--display);text-decoration:line-through;text-decoration-color:var(--accent);text-decoration-thickness:2px;color:var(--dim)}
 .row .now{font-size:.9em;line-height:1.45}
 .row .now strong{font-weight:400;color:var(--accent)}
-.row .num{font:400 15px/1 var(--mono);color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
+.row .num{text-align:right;font:400 15px/1 var(--mono);color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
 
 .loves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule)}
 .loves article{background:var(--bg);padding:clamp(20px,3vw,32px);display:grid;gap:12px;align-content:start;min-width:0}
@@ -96,10 +96,11 @@ h2 em,.h2 em{color:var(--accent);font-style:italic}
 .figs{display:flex;gap:24px;flex-wrap:wrap;margin-top:4px}
 .figs div{display:grid;gap:2px}
 .figs b{font:400 22px/1 var(--mono);font-variant-numeric:tabular-nums;color:var(--fg)}
-.figs span{font:400 12px/1.4 var(--mono);color:var(--dim);letter-spacing:.04em}
+.figs div > span{font:400 12px/1.4 var(--mono);color:var(--dim);letter-spacing:.04em}
 .work{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule)}
-.work-card{grid-row:span 4;display:grid;grid-template-rows:subgrid;row-gap:12px;align-content:start;min-width:0;
+.work-card{grid-row:span 3;display:grid;grid-template-rows:subgrid;row-gap:12px;align-content:start;min-width:0;
   background:var(--bg);padding:clamp(20px,3vw,32px);text-decoration:none;transition:background-color .2s,color .2s}
+.work-text{display:grid;gap:12px;align-content:start}
 .work-card h3{margin:0;font:var(--display-weight) clamp(26px,3vw,34px)/1.05 var(--display);letter-spacing:var(--display-track)}
 .work-card p{margin:0}
 .work-go{font:400 12px/1 var(--mono);letter-spacing:.1em;color:var(--dim);text-transform:uppercase;align-self:end}
@@ -136,6 +137,7 @@ footer{max-width:1080px;margin:0 auto;padding:32px clamp(16px,5vw,64px) calc(48p
   .piece .go{display:none}
 }
 @media (max-width:640px){
+  .content section{padding-block:48px}
   .top{padding-inline:16px}.rot{order:-1;flex-basis:100%}.placard{width:auto;flex-basis:100%;padding:16px}.placard-links{column-gap:12px}
   .hero-c .big{left:16px;right:16px;bottom:16px}
   .hero-c .split{left:16px;right:16px;bottom:16px}
@@ -197,20 +199,20 @@ footer{max-width:1080px;margin:0 auto;padding:32px clamp(16px,5vw,64px) calc(48p
     <div class="prose"><p>Three things I built that run. Two have public code.</p></div>
     <div class="work">
       <a class="work-card" href="https://github.com/weaklearners/overwatch-tracker">
-        <h3>Overwatch match tracker</h3>
-        <p>I built it to log my own games. Then I used it to check my own theories.</p>
+        <div class="work-text"><h3>Overwatch match tracker</h3>
+        <p>I built it to log my own games. Then I used it to check my own theories.</p></div>
         <div class="figs"><div><b><span data-stat="comp_matches">3,079</span></b><span>competitive matches, <span data-stat="range_end_mon">Dec 2026</span></span></div></div>
         <span class="work-go">Code on GitHub →</span>
       </a>
       <a class="work-card" href="https://github.com/weaklearners/nfl-forecast">
-        <h3>nfl-forecast</h3>
-        <p>A prop-ranking experiment that failed twice. The README shows how I found each failure.</p>
+        <div class="work-text"><h3>nfl-forecast</h3>
+        <p>A prop-ranking experiment that failed twice. The README shows how I found each failure.</p></div>
         <div class="figs"><div><b>726 bets</b><span>Top third 61.0%, bottom 61.9%</span></div></div>
         <span class="work-go">Code on GitHub →</span>
       </a>
       <article class="work-card">
-        <h3>A team of AI agents that works while I sleep</h3>
-        <p>Scheduled agents on three model tiers do research and drafts. Nothing goes out under my name until I say yes.</p>
+        <div class="work-text"><h3>A team of AI agents that works while I sleep</h3>
+        <p>Scheduled agents on three model tiers do research and drafts. Nothing goes out under my name until I say yes.</p></div>
         <div class="figs"><div><b>600+</b><span>runs, as of November 2026</span></div></div>
         <span class="work-go">Private code. Ask me about it.</span>
       </article>
@@ -249,7 +251,6 @@ footer{max-width:1080px;margin:0 auto;padding:32px clamp(16px,5vw,64px) calc(48p
         <h3>Overwatch</h3>
         <p>Every match written down since November 2024. The map, the heroes, the result, who killed me, and how the game felt.</p>
         <div class="figs">
-          <div><b><span data-stat="comp_matches">3,079</span></b><span>competitive matches</span></div>
           <div><b><span data-stat="months">25</span></b><span>months</span></div>
           <div><b><span data-stat="comp_rate">47.48</span>%</b><span>won, sadly</span></div>
         </div>
